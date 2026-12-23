@@ -19,6 +19,7 @@ public class listagemVIEW extends javax.swing.JFrame {
     public listagemVIEW() {
         initComponents();
         setTitle("LeiloesTDSat | Produtos");
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         var painel = new javax.swing.JPanel(new java.awt.BorderLayout(12, 16));
         painel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
         painel.add(jLabel1, java.awt.BorderLayout.NORTH);
