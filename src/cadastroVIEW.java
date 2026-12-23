@@ -163,15 +163,24 @@ public class cadastroVIEW extends javax.swing.JFrame {
                     get();
                     cadastroNome.setText("");
                     cadastroValor.setText("");
+                    javax.swing.JOptionPane.showMessageDialog(cadastroVIEW.this,
+                            "Produto salvo com sucesso.", "Cadastro", javax.swing.JOptionPane.INFORMATION_MESSAGE);
                     cadastroNome.requestFocusInWindow();
                 } catch (InterruptedException erro) {
                     Thread.currentThread().interrupt();
+                    avisarFalha();
                 } catch (java.util.concurrent.ExecutionException erro) {
-                    java.util.logging.Logger.getLogger(cadastroVIEW.class.getName()).warning("Falha ao salvar.");
+                    avisarFalha();
                 }
             }
         }.execute();
     }//GEN-LAST:event_btnCadastrarActionPerformed
+
+    private void avisarFalha() {
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Cadastro não confirmado. Verifique o MySQL e consulte a lista antes de tentar novamente.",
+                "Falha ao salvar", javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
 
     private void habilitarCadastro(boolean habilitar) {
         btnCadastrar.setEnabled(habilitar);
