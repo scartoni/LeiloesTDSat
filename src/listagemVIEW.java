@@ -18,6 +18,26 @@ public class listagemVIEW extends javax.swing.JFrame {
      */
     public listagemVIEW() {
         initComponents();
+        setTitle("LeiloesTDSat | Produtos");
+        var painel = new javax.swing.JPanel(new java.awt.BorderLayout(12, 16));
+        painel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        painel.add(jLabel1, java.awt.BorderLayout.NORTH);
+        painel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+        var rodape = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        rodape.add(btnVoltar);
+        painel.add(rodape, java.awt.BorderLayout.SOUTH);
+        setContentPane(painel);
+        listaProdutos.setModel(new DefaultTableModel(new String[]{"ID", "Nome", "Valor (R$)", "Status"}, 0) {
+            @Override public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        });
+        listaProdutos.setRowHeight(26);
+        listaProdutos.getColumnModel().getColumn(1).setPreferredWidth(230);
+        listaProdutos.getAccessibleContext().setAccessibleName("Produtos cadastrados");
+        listaProdutos.setPreferredScrollableViewportSize(new java.awt.Dimension(540, 260));
+        pack();
+        setLocationRelativeTo(null);
         listarProdutos();
     }
 
@@ -201,25 +221,30 @@ public class listagemVIEW extends javax.swing.JFrame {
     private javax.swing.JTable listaProdutos;
     // End of variables declaration//GEN-END:variables
 
-    private void listarProdutos(){
-        try {
-            ProdutosDAO produtosdao = new ProdutosDAO();
-            
-            DefaultTableModel model = (DefaultTableModel) listaProdutos.getModel();
-            model.setNumRows(0);
-            
-            ArrayList<ProdutosDTO> listagem = produtosdao.listarProdutos();
-            
-            for(int i = 0; i < listagem.size(); i++){
-                model.addRow(new Object[]{
-                    listagem.get(i).getId(),
-                    listagem.get(i).getNome(),
-                    listagem.get(i).getValor(),
-                    listagem.get(i).getStatus()
-                });
+    private void listarProdutos() {
+        jLabel1.setText("Consultando produtos...");
+        new javax.swing.SwingWorker<ArrayList<ProdutosDTO>, Void>() {
+            @Override protected ArrayList<ProdutosDTO> doInBackground() throws java.sql.SQLException {
+                return new ProdutosDAO().listarProdutos();
             }
-        } catch (Exception e) {
-        }
-    
+
+            @Override protected void done() {
+                if (!isDisplayable()) return;
+                try {
+                    var itens = get();
+                    var modelo = (DefaultTableModel) listaProdutos.getModel();
+                    modelo.setRowCount(0);
+                    for (ProdutosDTO item : itens) {
+                        modelo.addRow(new Object[]{item.getId(), item.getNome(), item.getValor(), item.getStatus()});
+                    }
+                    jLabel1.setText(itens.isEmpty() ? "Nenhum produto cadastrado" : "Produtos: " + itens.size());
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                    jLabel1.setText("Consulta interrompida.");
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    jLabel1.setText("Falha na consulta. Verifique o MySQL.");
+                }
+            }
+        }.execute();
     }
 }
