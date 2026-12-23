@@ -1,5 +1,7 @@
 
 import java.util.ArrayList;
+import java.math.BigInteger;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /*
@@ -25,6 +27,8 @@ public class listagemVIEW extends javax.swing.JFrame {
         painel.add(jLabel1, java.awt.BorderLayout.NORTH);
         painel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
         var rodape = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+        btnVender.setToolTipText("Selecione um produto disponível na tabela e clique em Vender.");
+        rodape.add(btnVender);
         rodape.add(btnVoltar);
         painel.add(rodape, java.awt.BorderLayout.SOUTH);
         setContentPane(painel);
@@ -34,6 +38,8 @@ public class listagemVIEW extends javax.swing.JFrame {
             }
         });
         listaProdutos.setRowHeight(26);
+        listaProdutos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        listaProdutos.getTableHeader().setReorderingAllowed(false);
         listaProdutos.getColumnModel().getColumn(1).setPreferredWidth(230);
         listaProdutos.getAccessibleContext().setAccessibleName("Produtos cadastrados");
         listaProdutos.setPreferredScrollableViewportSize(new java.awt.Dimension(540, 260));
@@ -157,12 +163,53 @@ public class listagemVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
-        ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
-        listarProdutos();
+        int linha = listaProdutos.getSelectedRow();
+        if (linha < 0) {
+            JOptionPane.showMessageDialog(this, "Selecione um produto na tabela.");
+            return;
+        }
+        if (!"A Venda".equals(listaProdutos.getValueAt(linha, 3))) {
+            JOptionPane.showMessageDialog(this, "O produto selecionado não está disponível para venda.");
+            return;
+        }
+        BigInteger id = (BigInteger) listaProdutos.getValueAt(linha, 0);
+        String pergunta = "Confirmar venda do produto " + id + " — " + listaProdutos.getValueAt(linha, 1)
+                + " por R$ " + listaProdutos.getValueAt(linha, 2) + "?";
+        String[] opcoes = {"Cancelar", "Confirmar venda"};
+        if (JOptionPane.showOptionDialog(this, pergunta, "Venda", JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE, null, opcoes, opcoes[0]) != 1) return;
+
+        btnVender.setEnabled(false);
+        btnVoltar.setEnabled(false);
+        btnVendas.setEnabled(false);
+        listaProdutos.setEnabled(false);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        new javax.swing.SwingWorker<Boolean, Void>() {
+            @Override protected Boolean doInBackground() throws java.sql.SQLException {
+                return new ProdutosDAO().venderProduto(id);
+            }
+
+            @Override protected void done() {
+                try {
+                    boolean vendido = get();
+                    JOptionPane.showMessageDialog(listagemVIEW.this, vendido
+                            ? "Venda registrada com sucesso." : "O produto não está mais disponível.");
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                    JOptionPane.showMessageDialog(listagemVIEW.this, "Venda interrompida. Consulte o status.");
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    JOptionPane.showMessageDialog(listagemVIEW.this,
+                            "Venda não confirmada. Confira a conexão e as permissões do MySQL.",
+                            "Venda", JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+                    btnVoltar.setEnabled(true);
+                    btnVendas.setEnabled(true);
+                    listaProdutos.setEnabled(true);
+                    listarProdutos();
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
@@ -223,6 +270,8 @@ public class listagemVIEW extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     private void listarProdutos() {
+        btnVender.setEnabled(false);
+        ((DefaultTableModel) listaProdutos.getModel()).setRowCount(0);
         jLabel1.setText("Consultando produtos...");
         new javax.swing.SwingWorker<ArrayList<ProdutosDTO>, Void>() {
             @Override protected ArrayList<ProdutosDTO> doInBackground() throws java.sql.SQLException {
@@ -234,11 +283,11 @@ public class listagemVIEW extends javax.swing.JFrame {
                 try {
                     var itens = get();
                     var modelo = (DefaultTableModel) listaProdutos.getModel();
-                    modelo.setRowCount(0);
                     for (ProdutosDTO item : itens) {
                         modelo.addRow(new Object[]{item.getId(), item.getNome(), item.getValor(), item.getStatus()});
                     }
                     jLabel1.setText(itens.isEmpty() ? "Nenhum produto cadastrado" : "Produtos: " + itens.size());
+                    btnVender.setEnabled(!itens.isEmpty());
                 } catch (InterruptedException erro) {
                     Thread.currentThread().interrupt();
                     jLabel1.setText("Consulta interrompida.");
