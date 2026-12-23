@@ -29,6 +29,7 @@ public class listagemVIEW extends javax.swing.JFrame {
         var rodape = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
         btnVender.setToolTipText("Selecione um produto disponível na tabela e clique em Vender.");
         rodape.add(btnVender);
+        rodape.add(btnVendas);
         rodape.add(btnVoltar);
         painel.add(rodape, java.awt.BorderLayout.SOUTH);
         setContentPane(painel);
@@ -213,8 +214,7 @@ public class listagemVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
-        //vendasVIEW vendas = new vendasVIEW(); 
-        //vendas.setVisible(true);
+        new vendasVIEW(this).setVisible(true);
     }//GEN-LAST:event_btnVendasActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
