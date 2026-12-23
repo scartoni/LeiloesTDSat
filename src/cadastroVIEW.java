@@ -15,12 +15,19 @@ public class cadastroVIEW extends javax.swing.JFrame {
     public cadastroVIEW() {
         initComponents();
         setTitle("LeiloesTDSat | Cadastro de produtos");
-        setLocationRelativeTo(null);
         jLabel4.setLabelFor(cadastroNome);
         jLabel5.setLabelFor(cadastroValor);
         getRootPane().setDefaultButton(btnCadastrar);
         btnCadastrar.setText("Salvar");
+        jLabel5.setText("Valor (R$):");
         cadastroValor.setToolTipText("Valor em reais inteiros, sem centavos");
+        var formulario = getContentPane();
+        var centro = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        setContentPane(centro);
+        centro.add(formulario);
+        pack();
+        setMinimumSize(getSize());
+        setLocationRelativeTo(null);
     }
 
     /**
