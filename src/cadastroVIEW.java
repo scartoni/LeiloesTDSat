@@ -14,6 +14,11 @@ public class cadastroVIEW extends javax.swing.JFrame {
      */
     public cadastroVIEW() {
         initComponents();
+        setTitle("LeiloesTDSat | Cadastro de produtos");
+        setLocationRelativeTo(null);
+        jLabel4.setLabelFor(cadastroNome);
+        jLabel5.setLabelFor(cadastroValor);
+        getRootPane().setDefaultButton(btnCadastrar);
     }
 
     /**
