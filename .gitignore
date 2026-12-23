@@ -1,0 +1,12 @@
+/build/
+/dist/
+/nbproject/private/
+/lib/*.jar
+*.class
+*.log
+*.sql
+*.rar
+.env*
+*.local.properties
+*.pem
+*.key
