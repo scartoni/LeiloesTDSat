@@ -147,9 +147,25 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        String nome = cadastroNome.getText().strip();
+        if (nome.isBlank() || nome.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Informe um nome válido para o produto.");
+            cadastroNome.requestFocusInWindow();
+            return;
+        }
+        int valor;
+        try {
+            valor = Integer.parseInt(cadastroValor.getText().strip());
+            if (valor <= 0) throw new NumberFormatException();
+        } catch (NumberFormatException erro) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Informe um valor inteiro de 1 a 2147483647, sem centavos.");
+            cadastroValor.requestFocusInWindow();
+            return;
+        }
         ProdutosDTO produto = new ProdutosDTO();
-        produto.setNome(cadastroNome.getText().strip());
-        produto.setValor(Integer.valueOf(cadastroValor.getText().strip()));
+        produto.setNome(nome);
+        produto.setValor(valor);
         habilitarCadastro(false);
         new javax.swing.SwingWorker<Void, Void>() {
             @Override protected Void doInBackground() throws java.sql.SQLException {
