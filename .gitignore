@@ -8,5 +8,6 @@
 *.rar
 .env*
 *.local.properties
+mysql.properties
 *.pem
 *.key

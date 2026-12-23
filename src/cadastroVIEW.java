@@ -19,6 +19,8 @@ public class cadastroVIEW extends javax.swing.JFrame {
         jLabel4.setLabelFor(cadastroNome);
         jLabel5.setLabelFor(cadastroValor);
         getRootPane().setDefaultButton(btnCadastrar);
+        btnCadastrar.setText("Salvar");
+        cadastroValor.setToolTipText("Valor em reais inteiros, sem centavos");
     }
 
     /**
@@ -146,17 +148,38 @@ public class cadastroVIEW extends javax.swing.JFrame {
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
         ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
-        produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
-        
-        ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
-        
+        produto.setNome(cadastroNome.getText().strip());
+        produto.setValor(Integer.valueOf(cadastroValor.getText().strip()));
+        habilitarCadastro(false);
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() throws java.sql.SQLException {
+                new ProdutosDAO().cadastrarProduto(produto);
+                return null;
+            }
+
+            @Override protected void done() {
+                habilitarCadastro(true);
+                try {
+                    get();
+                    cadastroNome.setText("");
+                    cadastroValor.setText("");
+                    cadastroNome.requestFocusInWindow();
+                } catch (InterruptedException erro) {
+                    Thread.currentThread().interrupt();
+                } catch (java.util.concurrent.ExecutionException erro) {
+                    java.util.logging.Logger.getLogger(cadastroVIEW.class.getName()).warning("Falha ao salvar.");
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnCadastrarActionPerformed
+
+    private void habilitarCadastro(boolean habilitar) {
+        btnCadastrar.setEnabled(habilitar);
+        btnProdutos.setEnabled(habilitar);
+        cadastroNome.setEnabled(habilitar);
+        cadastroValor.setEnabled(habilitar);
+        setDefaultCloseOperation(habilitar ? EXIT_ON_CLOSE : DO_NOTHING_ON_CLOSE);
+    }
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
         listagemVIEW listagem = new listagemVIEW(); 
